@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -57,8 +58,13 @@ class AuthController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
+        $token = $request->user()->currentAccessToken();
+
         // Delete only the token that was used for this request.
-        $request->user()->currentAccessToken()->delete();
+        // (Browser session logins have no saved token, so there is nothing to delete.)
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
         return response()->json(['message' => 'Logged out successfully.']);
     }
