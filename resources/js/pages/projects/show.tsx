@@ -16,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { confirmDelete } from '@/lib/alerts';
 import { api, ApiError, errorMessage } from '@/lib/api';
 import type { ValidationErrors } from '@/lib/api';
 import { dashboard } from '@/routes';
@@ -125,7 +126,12 @@ export default function ShowProject({ projectId }: Props) {
     }
 
     async function handleDeleteTask(task: Task) {
-        if (!confirm(`Delete the task "${task.title}"?`)) {
+        const confirmed = await confirmDelete(
+            'Delete this task?',
+            `"${task.title}" will be deleted. This cannot be undone.`,
+        );
+
+        if (!confirmed) {
             return;
         }
 

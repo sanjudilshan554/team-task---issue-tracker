@@ -33,7 +33,7 @@ class Project extends Model
     }
 
     /**
-     * Check if the given user is a member of this project.
+     * Check if the given user is a member of this project. YES | NO 
      */
     public function hasMember(User $user): bool
     {

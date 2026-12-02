@@ -18,7 +18,12 @@ class Task extends Model
         'status',
         'due_date',
     ];
-
+    
+    /**
+     * convert to the json format for the due_date column.
+     *
+     * @var array
+     */
     protected $casts = [
         'due_date' => 'date:Y-m-d',
     ];
