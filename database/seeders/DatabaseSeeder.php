@@ -154,8 +154,8 @@ class DatabaseSeeder extends Seeder
 
         // Project 3: owned by Nimali, Kamal is also a member.
         $cafe = Project::create([
-            'title' => 'Galle Fort Café Ordering',
-            'description' => 'Online menu and table ordering for a café in Galle Fort.',
+            'title' => 'Galle Fort Cafe Ordering',
+            'description' => 'Online menu and table ordering for a cafe in Galle Fort.',
             'owner_id' => $nimali->id,
         ]);
         $cafe->members()->attach([$nimali->id, $kamal->id]);

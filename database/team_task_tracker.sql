@@ -295,7 +295,7 @@ CREATE TABLE `projects` (
 
 LOCK TABLES `projects` WRITE;
 /*!40000 ALTER TABLE `projects` DISABLE KEYS */;
-INSERT INTO `projects` VALUES (1,'Ceylon Tours Website','Booking website for a tour company in Kandy.',1,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(2,'Tea Estate Stock System','Track daily tea leaf collection for an estate in Nuwara Eliya.',2,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(3,'Galle Fort Café Ordering','Online menu and table ordering for a café in Galle Fort.',3,'2026-12-02 04:43:00','2026-12-02 04:43:00');
+INSERT INTO `projects` VALUES (1,'Ceylon Tours Website','Booking website for a tour company in Kandy.',1,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(2,'Tea Estate Stock System','Track daily tea leaf collection for an estate in Nuwara Eliya.',2,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(3,'Galle Fort Cafe Ordering','Online menu and table ordering for a cafe in Galle Fort.',3,'2026-12-02 04:43:00','2026-12-02 04:43:00');
 /*!40000 ALTER TABLE `projects` ENABLE KEYS */;
 UNLOCK TABLES;
 

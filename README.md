@@ -98,9 +98,9 @@ The seeder creates these three users. Every account uses the password **`passwor
 
 | Name            | Email                | Projects                                               |
 | --------------- | -------------------- | ------------------------------------------------------ |
-| Kamal Perera    | `kamal@example.com`  | Ceylon Tours Website (owner), Galle Fort Café Ordering |
+| Kamal Perera    | `kamal@example.com`  | Ceylon Tours Website (owner), Galle Fort Cafe Ordering |
 | Amal Silva      | `amal@example.com`   | Ceylon Tours Website, Tea Estate Stock System (owner)  |
-| Nimali Fernando | `nimali@example.com` | Ceylon Tours Website, Galle Fort Café Ordering (owner) |
+| Nimali Fernando | `nimali@example.com` | Ceylon Tours Website, Galle Fort Cafe Ordering (owner) |
 
 The seeded tasks have due dates relative to the day you run the seeder, so there are always some upcoming and some overdue tasks to see.
 
@@ -205,13 +205,10 @@ If I had more time, I'd add:
 **Claude Code** (AI coding assistant in VS Code):
 
 - Fixed a Vite build error on Windows caused by the `&` in the project folder name.
-- Helped me track down and fix bugs in a few files.
-- Redesigned the login screen (split layout with the illustration, light/dark theme switcher, new logo and favicon).
-- Improved the dashboard: summary tiles and project cards with a progress bar and member avatars, including the extra counts in `GET /api/projects`.
-- Added the background pattern to the app pages.
+- Helped me track down and fix bugs.
 - Built the _My Tasks_ page and its `GET /api/my-tasks` endpoint, with a security test.
-- Redesigned the project board (status colors, popups for adding tasks and members, a progress strip) and added a Lottie loading animation shown while pages load.
-- Turned the dashboard into an overview (key numbers, a tasks-by-status chart, upcoming deadlines, project progress) with its `GET /api/dashboard` endpoint and a security test, moved the project list to its own _Projects_ page, and added more seed data.
+- Redesigned the project board and added a Lottie loading animation shown while pages load & login screen.
+- Improve the dashboard and added more seed data.
 - Helped me rewrite this README in a clearer, more natural way.
 
 **ChatGPT**: generated the illustration used on the login screen.
