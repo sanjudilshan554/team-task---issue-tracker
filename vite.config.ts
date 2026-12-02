@@ -64,6 +64,8 @@ export default defineConfig({
             'composer.json',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            // Lottie animation data: exported by a design tool, not code to format.
+            'resources/js/animations/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

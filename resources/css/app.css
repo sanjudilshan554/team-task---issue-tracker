@@ -172,3 +172,19 @@
 .dark .app-pattern::before {
     opacity: 0.045;
 }
+
+/*
+ * Colors for the "Tasks by status" chart on the dashboard.
+ * Checked for color-blind safety; dark mode has its own steps.
+ */
+:root {
+    --chart-todo: #257de0;
+    --chart-in-progress: #f47230;
+    --chart-done: #00b894;
+}
+
+.dark {
+    --chart-todo: #338ced;
+    --chart-in-progress: #e76624;
+    --chart-done: #00a888;
+}

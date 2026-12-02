@@ -17,6 +17,7 @@ export type Task = {
     status: TaskStatus;
     due_date: string | null; // "YYYY-MM-DD"
     assignee: Member | null;
+    project?: { id: number; title: string }; // only in GET /api/my-tasks
 };
 
 export type Project = {
@@ -31,6 +32,19 @@ export type Project = {
     owner?: Member; // only in GET /api/projects/{id}
     members?: Member[]; // in both endpoints (only id + name in GET /api/projects)
     tasks?: Task[]; // only in GET /api/projects/{id}
+};
+
+// What GET /api/dashboard returns.
+export type DashboardData = {
+    projects_count: number;
+    tasks: {
+        todo: number;
+        in_progress: number;
+        done: number;
+        overdue: number;
+    };
+    my_open_tasks: number;
+    deadlines: Task[]; // open tasks with a due date, soonest first (max 6)
 };
 
 // Labels shown in the UI for each status.

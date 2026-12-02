@@ -13,6 +13,29 @@ use Illuminate\Http\Request;
 class TaskController extends Controller
 {
     /**
+     * GET /api/my-tasks
+     *
+     * The tasks assigned to me, only from projects I'm a member of.
+     */
+    public function mine(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        // IDs of the projects I belong to.
+        $projectIds = $user->projects()->pluck('projects.id');
+
+        $tasks = Task::where('assigned_to', $user->id)
+            ->whereIn('project_id', $projectIds)
+            ->with('project:id,title')
+            // Tasks with a due date first (soonest first), tasks without one last.
+            ->orderByRaw('due_date IS NULL')
+            ->orderBy('due_date')
+            ->get();
+
+        return response()->json($tasks);
+    }
+
+    /**
      * POST /api/projects/{project}/tasks
      */
     public function store(StoreTaskRequest $request, Project $project): JsonResponse

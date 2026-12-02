@@ -256,7 +256,7 @@ CREATE TABLE `project_user` (
   KEY `project_user_user_id_foreign` (`user_id`),
   CONSTRAINT `project_user_project_id_foreign` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
   CONSTRAINT `project_user_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -265,7 +265,7 @@ CREATE TABLE `project_user` (
 
 LOCK TABLES `project_user` WRITE;
 /*!40000 ALTER TABLE `project_user` DISABLE KEYS */;
-INSERT INTO `project_user` VALUES (1,1,1,'2026-12-01 11:16:03','2026-12-01 11:16:03'),(2,1,2,'2026-12-01 11:16:03','2026-12-01 11:16:03'),(3,1,3,'2026-12-01 11:16:03','2026-12-01 11:16:03'),(4,2,2,'2026-12-01 11:16:03','2026-12-01 11:16:03');
+INSERT INTO `project_user` VALUES (1,1,1,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(2,1,2,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(3,1,3,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(4,2,2,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(5,3,3,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(6,3,1,'2026-12-02 04:43:00','2026-12-02 04:43:00');
 /*!40000 ALTER TABLE `project_user` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -286,7 +286,7 @@ CREATE TABLE `projects` (
   PRIMARY KEY (`id`),
   KEY `projects_owner_id_foreign` (`owner_id`),
   CONSTRAINT `projects_owner_id_foreign` FOREIGN KEY (`owner_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -295,7 +295,7 @@ CREATE TABLE `projects` (
 
 LOCK TABLES `projects` WRITE;
 /*!40000 ALTER TABLE `projects` DISABLE KEYS */;
-INSERT INTO `projects` VALUES (1,'Ceylon Tours Website','Booking website for a tour company in Kandy.',1,'2026-12-01 11:16:03','2026-12-01 11:16:03'),(2,'Tea Estate Stock System','Track daily tea leaf collection for an estate in Nuwara Eliya.',2,'2026-12-01 11:16:03','2026-12-01 11:16:03');
+INSERT INTO `projects` VALUES (1,'Ceylon Tours Website','Booking website for a tour company in Kandy.',1,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(2,'Tea Estate Stock System','Track daily tea leaf collection for an estate in Nuwara Eliya.',2,'2026-12-02 04:43:00','2026-12-02 04:43:00'),(3,'Galle Fort Café Ordering','Online menu and table ordering for a café in Galle Fort.',3,'2026-12-02 04:43:00','2026-12-02 04:43:00');
 /*!40000 ALTER TABLE `projects` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -350,7 +350,7 @@ CREATE TABLE `tasks` (
   KEY `tasks_assigned_to_foreign` (`assigned_to`),
   CONSTRAINT `tasks_assigned_to_foreign` FOREIGN KEY (`assigned_to`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `tasks_project_id_foreign` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -359,7 +359,7 @@ CREATE TABLE `tasks` (
 
 LOCK TABLES `tasks` WRITE;
 /*!40000 ALTER TABLE `tasks` DISABLE KEYS */;
-INSERT INTO `tasks` VALUES (1,1,3,'Design the home page','Add photos of Sigiriya, Ella and the Temple of the Tooth.','done','2026-11-29','2026-12-01 11:16:03','2026-12-01 11:16:03'),(2,1,2,'Build the tour booking form','Form with date, number of people and pickup location.','in_progress','2026-12-04','2026-12-01 11:16:03','2026-12-01 11:16:03'),(3,1,NULL,'Add Sinhala and Tamil language support','Translate the main pages into Sinhala and Tamil.','todo','2026-12-08','2026-12-01 11:16:03','2026-12-01 11:16:03'),(4,2,2,'Create daily collection report','Show kilograms collected per worker each day.','todo','2026-12-06','2026-12-01 11:16:03','2026-12-01 11:16:03'),(5,2,2,'Fix login issue on estate office PC','Users get logged out after a few minutes.','in_progress','2026-12-02','2026-12-01 11:16:03','2026-12-01 11:16:03');
+INSERT INTO `tasks` VALUES (1,1,3,'Design the home page','Add photos of Sigiriya, Ella and the Temple of the Tooth.','done','2026-11-30','2026-12-02 04:43:00','2026-12-02 04:43:00'),(2,1,2,'Build the tour booking form','Form with date, number of people and pickup location.','in_progress','2026-12-05','2026-12-02 04:43:00','2026-12-02 04:43:00'),(3,1,NULL,'Add Sinhala and Tamil language support','Translate the main pages into Sinhala and Tamil.','todo','2026-12-09','2026-12-02 04:43:00','2026-12-02 04:43:00'),(4,1,1,'Set up the domain and hosting','Buy the .lk domain and set up SSL.','done','2026-11-27','2026-12-02 04:43:00','2026-12-02 04:43:00'),(5,1,1,'Write the tour package descriptions','Short text for the Kandy, Ella and Yala packages.','in_progress','2026-12-01','2026-12-02 04:43:00','2026-12-02 04:43:00'),(6,1,1,'Set up online payments','Let customers pay a deposit when they book.','todo','2026-12-12','2026-12-02 04:43:00','2026-12-02 04:43:00'),(7,1,3,'Fix slow image loading on mobile','Resize the gallery photos for phones.','todo','2026-11-29','2026-12-02 04:43:00','2026-12-02 04:43:00'),(8,1,2,'Add a customer reviews section','Show reviews from past tourists on each package.','todo','2026-12-16','2026-12-02 04:43:00','2026-12-02 04:43:00'),(9,2,2,'Create daily collection report','Show kilograms collected per worker each day.','todo','2026-12-07','2026-12-02 04:43:00','2026-12-02 04:43:00'),(10,2,2,'Fix login issue on estate office PC','Users get logged out after a few minutes.','in_progress','2026-12-03','2026-12-02 04:43:00','2026-12-02 04:43:00'),(11,2,2,'Export the monthly report to Excel','The estate manager needs it for the head office.','done','2026-11-28','2026-12-02 04:43:00','2026-12-02 04:43:00'),(12,2,2,'Add a worker attendance page','Mark which tea pluckers came to work each day.','todo','2026-12-14','2026-12-02 04:43:00','2026-12-02 04:43:00'),(13,3,3,'Design the menu page','Photos and prices for drinks, short eats and rice and curry.','done','2026-11-26','2026-12-02 04:43:00','2026-12-02 04:43:00'),(14,3,1,'Build the order cart','Customers add items and send the order to the counter.','in_progress','2026-12-04','2026-12-02 04:43:00','2026-12-02 04:43:00'),(15,3,1,'Connect the kitchen printer','Print each new order in the kitchen.','todo','2026-12-01','2026-12-02 04:43:00','2026-12-02 04:43:00'),(16,3,3,'Add a daily sales summary','Total orders and income for the owner each evening.','todo','2026-12-11','2026-12-02 04:43:00','2026-12-02 04:43:00');
 /*!40000 ALTER TABLE `tasks` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -390,13 +390,9 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Kamal Perera','kamal@example.com','2026-12-01 11:16:03','$2y$12$59CfNJy3bl14nHQkVAWclulHY8NIGwrBL58pE8CcSeJ/mztJR3xy2','xk3asVlSe0','2026-12-01 11:16:03','2026-12-01 11:16:03'),(2,'Amal Silva','amal@example.com','2026-12-01 11:16:03','$2y$12$q/iwOeA/vJdmPvV9xS509.1t0FtAbc0nAO4ZXgg1HoEcHntCrZmBm','TKvThF6qs8','2026-12-01 11:16:03','2026-12-01 11:16:03'),(3,'Nimali Fernando','nimali@example.com','2026-12-01 11:16:03','$2y$12$YU0rPdoaD2sqRMuGX/AUnOjU.YQpiC1DCeFtzxJLfxgSDTjDX/AbS','qcequMDi7N','2026-12-01 11:16:03','2026-12-01 11:16:03');
+INSERT INTO `users` VALUES (1,'Kamal Perera','kamal@example.com','2026-12-02 04:42:59','$2y$12$bKGMX4xGvVE3HXqpdkg0Z.u5noYshjBs667ya3hISzNV8VLn.ZhXS','sRZ0aC20l3','2026-12-02 04:43:00','2026-12-02 04:43:00'),(2,'Amal Silva','amal@example.com','2026-12-02 04:43:00','$2y$12$oWBOunonL8UQSOue5bO6DuS8I3tP1BZmKoj5VtfYO2A6YnLwpwJ5q','4S4Fl0L8S1','2026-12-02 04:43:00','2026-12-02 04:43:00'),(3,'Nimali Fernando','nimali@example.com','2026-12-02 04:43:00','$2y$12$PvfHwPjVa4APjQAhRD5lvOb/cJ4wPMkD38Hn/50u5hry4Dc6u2CLu','Ist5z6KzU6','2026-12-02 04:43:00','2026-12-02 04:43:00');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
-
---
--- Dumping routines for database 'team_task_tracker'
---
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -407,4 +403,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed
+-- Dump completed on 2026-12-02 15:43:07

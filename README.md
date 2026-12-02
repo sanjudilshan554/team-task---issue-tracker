@@ -7,14 +7,18 @@ I built it with **Laravel 13** for the REST API (with Sanctum for auth), **React
 ## What you can do
 
 - **Log in** with one of the seeded accounts. Wrong credentials show a clear error, and you can switch between light, dark and system theme right on the login screen.
-- **See your projects** on the dashboard. Each card shows your role (owner or member), a progress bar, the team's avatars and how many tasks are done.
-- **Create a project.** You become its owner and first member automatically.
+- **Get an overview on the dashboard:** how many projects and open tasks you have, how much is done, what's overdue, a chart of tasks by status, the next deadlines and the progress of each project. Everything links through to the page with the details.
+- **Browse your projects** on the _Projects_ page. Each card shows your role (owner or member), a progress bar, the team's avatars and how many tasks are done. You can search by name.
+- **Create a project** with the _New project_ button. You become its owner and first member automatically.
 - **Work with tasks** on the project page:
     - add a task with a description, due date and assignee
     - move it between _To do_, _In progress_ and _Done_
     - delete it
     - overdue tasks are highlighted so they're hard to miss
 - **Add teammates** to a project by email (only the owner can do this).
+- **See all your tasks in one place** on the _My Tasks_ page: every task assigned to you across your projects, with its project, status and due date, and a filter by status.
+
+The dashboard overview and the _My Tasks_ page are small extras I added on top of the brief.
 
 Access is checked on every request. If you're not a member of a project, you can't see it or touch its tasks, and the API answers with `403`. All input is validated with Laravel Form Requests, and errors show up right under the field they belong to.
 
@@ -92,11 +96,13 @@ Access is checked on every request. If you're not a member of a project, you can
 
 The seeder creates these three users. Every account uses the password **`password`**.
 
-| Name            | Email                | Projects                                              |
-| --------------- | -------------------- | ----------------------------------------------------- |
-| Kamal Perera    | `kamal@example.com`  | Ceylon Tours Website (owner)                          |
-| Amal Silva      | `amal@example.com`   | Ceylon Tours Website, Tea Estate Stock System (owner) |
-| Nimali Fernando | `nimali@example.com` | Ceylon Tours Website                                  |
+| Name            | Email                | Projects                                               |
+| --------------- | -------------------- | ------------------------------------------------------ |
+| Kamal Perera    | `kamal@example.com`  | Ceylon Tours Website (owner), Galle Fort Café Ordering |
+| Amal Silva      | `amal@example.com`   | Ceylon Tours Website, Tea Estate Stock System (owner)  |
+| Nimali Fernando | `nimali@example.com` | Ceylon Tours Website, Galle Fort Café Ordering (owner) |
+
+The seeded tasks have due dates relative to the day you run the seeder, so there are always some upcoming and some overdue tasks to see.
 
 A quick way to check the access rules: log in as **Kamal** or **Nimali** and try to open Amal's _Tea Estate Stock System_. You won't get in.
 
@@ -112,11 +118,13 @@ Every endpoint returns JSON. The protected ones accept either a **Sanctum Bearer
 | `POST`   | `/api/login`                 | Log in and get a token                                 |
 | `POST`   | `/api/logout`                | Delete the token you're using                          |
 | `GET`    | `/api/user`                  | Who you're logged in as                                |
+| `GET`    | `/api/dashboard`             | Numbers for the dashboard and the next deadlines       |
 | `GET`    | `/api/projects`              | Your projects, with task, done-task and member counts  |
 | `POST`   | `/api/projects`              | Create a project (you become the owner and a member)   |
 | `GET`    | `/api/projects/{id}`         | One project with its owner, members and tasks          |
 | `POST`   | `/api/projects/{id}/members` | Add a member by email (owner only)                     |
 | `POST`   | `/api/projects/{id}/tasks`   | Add a task to the project                              |
+| `GET`    | `/api/my-tasks`              | Tasks assigned to you, from your own projects only     |
 | `PATCH`  | `/api/tasks/{id}`            | Update a task. Send only the fields you want to change |
 | `DELETE` | `/api/tasks/{id}`            | Delete a task                                          |
 
@@ -156,19 +164,19 @@ users ──< project_user >── projects ──< tasks >── users (assigne
 php artisan test
 ```
 
-The security tests are in `tests/Feature/Api/TaskApiTest.php`. They check the rule from the brief: someone who isn't a member of a project can't add, change or delete its tasks. Each attempt is answered with `403`, and the database stays unchanged.
+The security tests are in `tests/Feature/Api/TaskApiTest.php`. They check the rule from the brief: someone who isn't a member of a project can't add, change or delete its tasks. Each attempt is answered with `403`, and the database stays unchanged. Two more tests make sure the _My Tasks_ list and the dashboard numbers never include tasks from other people's projects.
 
 ## Finding your way around the code
 
-| What you're looking for | Where it is                                                                |
-| ----------------------- | -------------------------------------------------------------------------- |
-| API routes              | `routes/api.php`                                                           |
-| Controllers             | `app/Http/Controllers/Api/`                                                |
-| Form Requests           | `app/Http/Requests/Api/`                                                   |
-| Models                  | `app/Models/` (`Project`, `Task`, `User`)                                  |
-| Migrations and seeder   | `database/migrations/`, `database/seeders/`                                |
-| React pages             | `resources/js/pages/dashboard.tsx`, `resources/js/pages/projects/show.tsx` |
-| API helper (`fetch`)    | `resources/js/lib/api.ts`                                                  |
+| What you're looking for | Where it is                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| API routes              | `routes/api.php`                                                                                                                                       |
+| Controllers             | `app/Http/Controllers/Api/`                                                                                                                            |
+| Form Requests           | `app/Http/Requests/Api/`                                                                                                                               |
+| Models                  | `app/Models/` (`Project`, `Task`, `User`)                                                                                                              |
+| Migrations and seeder   | `database/migrations/`, `database/seeders/`                                                                                                            |
+| React pages             | `resources/js/pages/dashboard.tsx`, `resources/js/pages/projects/index.tsx`, `resources/js/pages/projects/show.tsx`, `resources/js/pages/my-tasks.tsx` |
+| API helper (`fetch`)    | `resources/js/lib/api.ts`                                                                                                                              |
 
 ---
 
@@ -185,7 +193,7 @@ If I had more time, I'd add:
 
 - editing a task's title, description, due date and assignee from the UI (the `PATCH` endpoint already supports all of it)
 - editing and deleting projects, and removing members
-- filters (by assignee, status or overdue) and pagination for bigger projects
+- filters on the project board (by assignee or overdue) and pagination for bigger projects
 - drag and drop between the board columns
 - Policies for authorization and API Resources to shape the JSON responses
 - a sign-up page in the web app
@@ -201,6 +209,9 @@ If I had more time, I'd add:
 - Redesigned the login screen (split layout with the illustration, light/dark theme switcher, new logo and favicon).
 - Improved the dashboard: summary tiles and project cards with a progress bar and member avatars, including the extra counts in `GET /api/projects`.
 - Added the background pattern to the app pages.
+- Built the _My Tasks_ page and its `GET /api/my-tasks` endpoint, with a security test.
+- Redesigned the project board (status colors, popups for adding tasks and members, a progress strip) and added a Lottie loading animation shown while pages load.
+- Turned the dashboard into an overview (key numbers, a tasks-by-status chart, upcoming deadlines, project progress) with its `GET /api/dashboard` endpoint and a security test, moved the project list to its own _Projects_ page, and added more seed data.
 - Helped me rewrite this README in a clearer, more natural way.
 
 **ChatGPT**: generated the illustration used on the login screen.
