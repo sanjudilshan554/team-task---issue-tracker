@@ -82,15 +82,15 @@ Access is checked on every request. If you're not a member of a project, you can
     php artisan serve
     ```
 
-    Then open **http://127.0.0.1:8000** and log in with one of the accounts below.
+    Then open **http://127.0.0.1:8000** and log in with one of the [seeded test users](#login-credentials-seeded-test-users) below.
 
 > If you want hot reload while working on the frontend, run `npm run dev` in a second terminal, or `composer dev` to start everything with one command.
 
 ---
 
-## Test accounts
+## Login credentials (seeded test users)
 
-Every account uses the password **`password`**.
+The seeder creates these three users. Every account uses the password **`password`**.
 
 | Name            | Email                | Projects                                              |
 | --------------- | -------------------- | ----------------------------------------------------- |
@@ -177,7 +177,7 @@ The security tests are in `tests/Feature/Api/TaskApiTest.php`. They check the ru
 With 48 hours, I had to choose where to spend the time. Here's what I decided and why.
 
 - **I started from the Laravel React starter kit.** It came with the login page, the app layout and a set of UI components, which let me focus on the API and the task features. The pages are rendered through Inertia, but all the project and task data comes from the REST API, the same one an outside client would use.
-- **Registration only exists in the API** (`POST /api/register`). I left the web sign-up page switched off, since reviewers can use the seeded accounts.
+- **Registration only exists in the API** (`POST /api/register`). I left the web sign-up page switched off, since reviewers can use the seeded accounts listed above.
 - **The membership checks sit directly in the controllers** (`$project->hasMember($user)`). It's easy to read for a project this size. If the rules grew, I'd move them into Laravel Policies.
 - **The project page reloads the whole project after every change.** That keeps the code simple and the screen always in sync with the database, at the cost of a few extra requests.
 

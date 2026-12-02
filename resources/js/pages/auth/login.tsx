@@ -96,14 +96,6 @@ export default function Login({ status, canResetPassword }: Props) {
                     {status}
                 </div>
             )}
-
-            {/* Test accounts created by the database seeder */}
-            <div className="rounded-md border border-dashed p-3 text-center text-xs text-muted-foreground">
-                Test accounts: kamal@example.com, amal@example.com,
-                nimali@example.com
-                <br />
-                Password: password
-            </div>
         </>
     );
 }
