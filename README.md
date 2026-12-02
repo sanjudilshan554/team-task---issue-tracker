@@ -1,48 +1,50 @@
 # Team Task & Issue Tracker
 
-A simple web app where team members log in, see the projects they belong to, and manage the tasks inside those projects.
+This is a small task tracker for teams. You log in, see the projects you're part of, and move tasks along a simple board: **To do → In progress → Done**.
 
-**Tech stack:** Laravel 13 (REST API + Sanctum) · React 19 + TypeScript (via Inertia) · Tailwind CSS · MySQL
+I built it with **Laravel 13** for the REST API (with Sanctum for auth), **React 19 + TypeScript** for the frontend (rendered through Inertia), **Tailwind CSS** for styling and **MySQL** for the database.
 
-## Features
+## What you can do
 
-- Login with error handling, using seeded test users
-- **My Projects** dashboard: see your projects and create new ones
-- **Project page:** task board with _To do / In progress / Done_ columns
-    - add tasks with a description, due date and assignee
-    - change a task's status, delete tasks
-    - overdue tasks are highlighted
-    - the project owner can add members by email
-- Users can only see and change projects they are a member of (other users get `403`)
-- Validation with Laravel Form Requests; errors are shown under each form field
+- **Log in** with one of the seeded accounts. Wrong credentials show a clear error, and you can switch between light, dark and system theme right on the login screen.
+- **See your projects** on the dashboard. Each card shows your role (owner or member), a progress bar, the team's avatars and how many tasks are done.
+- **Create a project.** You become its owner and first member automatically.
+- **Work with tasks** on the project page:
+    - add a task with a description, due date and assignee
+    - move it between _To do_, _In progress_ and _Done_
+    - delete it
+    - overdue tasks are highlighted so they're hard to miss
+- **Add teammates** to a project by email (only the owner can do this).
+
+Access is checked on every request. If you're not a member of a project, you can't see it or touch its tasks, and the API answers with `403`. All input is validated with Laravel Form Requests, and errors show up right under the field they belong to.
 
 ---
 
-## Local setup
+## Getting it running
 
-### Requirements
+### You'll need
 
-- PHP 8.3+
+- PHP 8.3 or newer
 - Composer
 - Node.js 20+ and npm
-- MySQL 8 (or MariaDB 10.4+)
+- MySQL 8 (MariaDB 10.4+ works too)
 
-### Steps
+### Setup
 
-1. **Install PHP dependencies**
+1. **Install the PHP packages**
 
     ```bash
     composer install
     ```
 
-2. **Create the `.env` file and app key**
+2. **Create your `.env` file and an app key**
 
     ```bash
     cp .env.example .env
     php artisan key:generate
     ```
 
-3. **Create the database** and update the `DB_` values in `.env` if your MySQL username or password are different:
+3. **Create an empty database.** If your MySQL username or password is different, update the `DB_` values in `.env` to match.
 
     ```sql
     CREATE DATABASE team_task_tracker CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -57,13 +59,13 @@ A simple web app where team members log in, see the projects they belong to, and
     DB_PASSWORD=
     ```
 
-4. **Create the tables and test data.** Use **either** option:
+4. **Fill the database.** Pick one of these, you don't need both:
 
     ```bash
-    # Option A: run migrations and seeders
+    # Option A: run the migrations and seeders
     php artisan migrate --seed
 
-    # Option B: import the included database dump
+    # Option B: import the database dump I included
     mysql -u root team_task_tracker < database/team_task_tracker.sql
     ```
 
@@ -74,21 +76,21 @@ A simple web app where team members log in, see the projects they belong to, and
     npm run build
     ```
 
-6. **Start the app**
+6. **Start the server**
 
     ```bash
     php artisan serve
     ```
 
-    Open **http://127.0.0.1:8000** and log in with one of the accounts below.
+    Then open **http://127.0.0.1:8000** and log in with one of the accounts below.
 
-> For development with hot reload, run `npm run dev` in a second terminal (or `composer dev` to start everything at once).
+> If you want hot reload while working on the frontend, run `npm run dev` in a second terminal, or `composer dev` to start everything with one command.
 
 ---
 
 ## Test accounts
 
-All accounts use the password **`password`**.
+Every account uses the password **`password`**.
 
 | Name            | Email                | Projects                                              |
 | --------------- | -------------------- | ----------------------------------------------------- |
@@ -96,31 +98,31 @@ All accounts use the password **`password`**.
 | Amal Silva      | `amal@example.com`   | Ceylon Tours Website, Tea Estate Stock System (owner) |
 | Nimali Fernando | `nimali@example.com` | Ceylon Tours Website                                  |
 
-Log in as **Kamal** or **Nimali** to check access control: they cannot open Amal's _Tea Estate Stock System_ project.
+A quick way to check the access rules: log in as **Kamal** or **Nimali** and try to open Amal's _Tea Estate Stock System_. You won't get in.
 
 ---
 
-## API
+## The API
 
-All endpoints return JSON. Protected endpoints accept either a **Sanctum Bearer token** (from `/api/login`) or the **browser login session** (this is how the React pages call the API).
+Every endpoint returns JSON. The protected ones accept either a **Sanctum Bearer token** (you get one from `/api/login`) or the normal **browser login session**. The React pages use the session, so they never handle tokens.
 
-| Method   | Endpoint                     | Description                                       |
-| -------- | ---------------------------- | ------------------------------------------------- |
-| `POST`   | `/api/register`              | Create an account, returns a token                |
-| `POST`   | `/api/login`                 | Log in, returns a token                           |
-| `POST`   | `/api/logout`                | Delete the current token                          |
-| `GET`    | `/api/user`                  | The logged-in user                                |
-| `GET`    | `/api/projects`              | Projects the user belongs to (with task count)    |
-| `POST`   | `/api/projects`              | Create a project (creator becomes owner + member) |
-| `GET`    | `/api/projects/{id}`         | One project with owner, members and tasks         |
-| `POST`   | `/api/projects/{id}/members` | Add a member by email (owner only)                |
-| `POST`   | `/api/projects/{id}/tasks`   | Create a task in the project                      |
-| `PATCH`  | `/api/tasks/{id}`            | Update a task (send only the fields to change)    |
-| `DELETE` | `/api/tasks/{id}`            | Delete a task                                     |
+| Method   | Endpoint                     | What it does                                                 |
+| -------- | ---------------------------- | ------------------------------------------------------------ |
+| `POST`   | `/api/register`              | Create an account and get a token                            |
+| `POST`   | `/api/login`                 | Log in and get a token                                       |
+| `POST`   | `/api/logout`                | Delete the token you're using                                |
+| `GET`    | `/api/user`                  | Who you're logged in as                                      |
+| `GET`    | `/api/projects`              | Your projects, with task, done-task and member counts       |
+| `POST`   | `/api/projects`              | Create a project (you become the owner and a member)         |
+| `GET`    | `/api/projects/{id}`         | One project with its owner, members and tasks                |
+| `POST`   | `/api/projects/{id}/members` | Add a member by email (owner only)                           |
+| `POST`   | `/api/projects/{id}/tasks`   | Add a task to the project                                    |
+| `PATCH`  | `/api/tasks/{id}`            | Update a task. Send only the fields you want to change       |
+| `DELETE` | `/api/tasks/{id}`            | Delete a task                                                |
 
-**Task fields:** `title` (required), `description`, `status` (`todo` / `in_progress` / `done`), `due_date` (`YYYY-MM-DD`), `assigned_to` (user ID, must be a project member).
+**Task fields:** `title` (required), `description`, `status` (`todo`, `in_progress` or `done`), `due_date` (`YYYY-MM-DD`) and `assigned_to` (a user ID, and that user has to be a member of the project).
 
-**Example with curl:**
+**Trying it with curl:**
 
 ```bash
 # 1. Log in and copy the "token" from the response
@@ -128,13 +130,13 @@ curl -X POST http://127.0.0.1:8000/api/login \
      -H "Accept: application/json" \
      -d "email=kamal@example.com&password=password"
 
-# 2. Use the token
+# 2. Send the token with your next requests
 curl http://127.0.0.1:8000/api/projects \
      -H "Accept: application/json" \
      -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-### Database structure
+### How the data fits together
 
 ```
 users ──< project_user >── projects ──< tasks >── users (assigned_to)
@@ -142,9 +144,9 @@ users ──< project_user >── projects ──< tasks >── users (assigne
                               └── owner_id → users
 ```
 
-- `projects`: `title`, `description`, `owner_id`
-- `project_user`: pivot table for project membership (a user can belong to many projects)
-- `tasks`: `project_id`, `assigned_to`, `title`, `description`, `status`, `due_date`
+- `projects` has a `title`, a `description` and an `owner_id`.
+- `project_user` links users and projects, since one user can be in many projects and one project has many users.
+- `tasks` belong to a project (`project_id`) and can be assigned to a user (`assigned_to`). They also have a `title`, `description`, `status` and `due_date`.
 
 ---
 
@@ -154,48 +156,49 @@ users ──< project_user >── projects ──< tasks >── users (assigne
 php artisan test
 ```
 
-The API tests are in `tests/Feature/Api/`. They cover login and registration, project access, task create/update/delete, validation errors, and blocking users who are not project members.
+The API tests live in `tests/Feature/Api/`. They cover logging in and registering, who can see which project, creating, updating and deleting tasks, validation errors, and making sure people outside a project are blocked.
 
-## Where to find the code
+## Finding your way around the code
 
-| What               | Where                                                                      |
-| ------------------ | -------------------------------------------------------------------------- |
-| API routes         | `routes/api.php`                                                           |
-| Controllers        | `app/Http/Controllers/Api/`                                                |
-| Form Requests      | `app/Http/Requests/Api/`                                                   |
-| Models             | `app/Models/` (`Project`, `Task`, `User`)                                  |
-| Migrations, seeder | `database/migrations/`, `database/seeders/`                                |
-| React pages        | `resources/js/pages/dashboard.tsx`, `resources/js/pages/projects/show.tsx` |
-| API helper (fetch) | `resources/js/lib/api.ts`                                                  |
-
----
-
-## Trade-offs and what I would improve next
-
-**Trade-offs made because of the time limit:**
-
-- **Started from the Laravel React starter kit.** It gave me the login page, layout and UI components, so I could spend the time on the API and the task features. The React pages are rendered through Inertia, but all project and task data is loaded from the REST API.
-- **Registration is only available through the API** (`POST /api/register`). The starter kit's web registration page is turned off; reviewers can use the seeded accounts.
-- **Membership checks are written directly in the controllers** (`$project->hasMember($user)`). This is simple to read, but with more rules I would move them into Laravel Policies.
-- **The project page reloads the whole project after every change.** This keeps the code simple and always correct, but it sends more requests than needed.
-
-**What I would add next:**
-
-- Edit task title, description, due date and assignee from the UI (the `PATCH` API already supports it)
-- Edit/delete projects and remove members
-- Filters (by assignee, status, overdue) and pagination for large projects
-- Drag-and-drop between the board columns
-- Policies for authorization and API Resources to control the JSON output
-- A web registration page
+| What you're looking for | Where it is                                                                |
+| ----------------------- | -------------------------------------------------------------------------- |
+| API routes              | `routes/api.php`                                                           |
+| Controllers             | `app/Http/Controllers/Api/`                                                |
+| Form Requests           | `app/Http/Requests/Api/`                                                   |
+| Models                  | `app/Models/` (`Project`, `Task`, `User`)                                  |
+| Migrations and seeder   | `database/migrations/`, `database/seeders/`                                |
+| React pages             | `resources/js/pages/dashboard.tsx`, `resources/js/pages/projects/show.tsx` |
+| API helper (`fetch`)    | `resources/js/lib/api.ts`                                                  |
 
 ---
 
-## AI tools used
+## Trade-offs, and what I'd do next
 
-- Claude code used to fix a Vite build error caused by the `&` in the project folder name on Windows, and to help to fix some bugs,some files and UI issues.
+With 48 hours, I had to choose where to spend the time. Here's what I decided and why.
+
+- **I started from the Laravel React starter kit.** It came with the login page, the app layout and a set of UI components, which let me focus on the API and the task features. The pages are rendered through Inertia, but all the project and task data comes from the REST API, the same one an outside client would use.
+- **Registration only exists in the API** (`POST /api/register`). I left the web sign-up page switched off, since reviewers can use the seeded accounts.
+- **The membership checks sit directly in the controllers** (`$project->hasMember($user)`). It's easy to read for a project this size. If the rules grew, I'd move them into Laravel Policies.
+- **The project page reloads the whole project after every change.** That keeps the code simple and the screen always in sync with the database, at the cost of a few extra requests.
+
+If I had more time, I'd add:
+
+- editing a task's title, description, due date and assignee from the UI (the `PATCH` endpoint already supports all of it)
+- editing and deleting projects, and removing members
+- filters (by assignee, status or overdue) and pagination for bigger projects
+- drag and drop between the board columns
+- Policies for authorization and API Resources to shape the JSON responses
+- a sign-up page in the web app
 
 ---
 
-## Note for Windows users
+## AI tools I used
 
-If the project folder name contains `&` (for example `team-task-&-issue-tracker`), npm's command shims break on Windows. The scripts in `package.json` call the tools through `node` directly, so `npm run build` and `npm run dev` still work.
+I used Claude code as a helper throughout the project:
+
+- to fix a Vite build error
+- to track down and fix bugs in a few files
+- to redesign the login screen, polish the dashboard cards and add the background pattern
+
+I used Chat GPT to generate the image of login screen
+---
