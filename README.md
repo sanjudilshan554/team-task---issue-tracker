@@ -106,19 +106,19 @@ A quick way to check the access rules: log in as **Kamal** or **Nimali** and try
 
 Every endpoint returns JSON. The protected ones accept either a **Sanctum Bearer token** (you get one from `/api/login`) or the normal **browser login session**. The React pages use the session, so they never handle tokens.
 
-| Method   | Endpoint                     | What it does                                                 |
-| -------- | ---------------------------- | ------------------------------------------------------------ |
-| `POST`   | `/api/register`              | Create an account and get a token                            |
-| `POST`   | `/api/login`                 | Log in and get a token                                       |
-| `POST`   | `/api/logout`                | Delete the token you're using                                |
-| `GET`    | `/api/user`                  | Who you're logged in as                                      |
-| `GET`    | `/api/projects`              | Your projects, with task, done-task and member counts       |
-| `POST`   | `/api/projects`              | Create a project (you become the owner and a member)         |
-| `GET`    | `/api/projects/{id}`         | One project with its owner, members and tasks                |
-| `POST`   | `/api/projects/{id}/members` | Add a member by email (owner only)                           |
-| `POST`   | `/api/projects/{id}/tasks`   | Add a task to the project                                    |
-| `PATCH`  | `/api/tasks/{id}`            | Update a task. Send only the fields you want to change       |
-| `DELETE` | `/api/tasks/{id}`            | Delete a task                                                |
+| Method   | Endpoint                     | What it does                                           |
+| -------- | ---------------------------- | ------------------------------------------------------ |
+| `POST`   | `/api/register`              | Create an account and get a token                      |
+| `POST`   | `/api/login`                 | Log in and get a token                                 |
+| `POST`   | `/api/logout`                | Delete the token you're using                          |
+| `GET`    | `/api/user`                  | Who you're logged in as                                |
+| `GET`    | `/api/projects`              | Your projects, with task, done-task and member counts  |
+| `POST`   | `/api/projects`              | Create a project (you become the owner and a member)   |
+| `GET`    | `/api/projects/{id}`         | One project with its owner, members and tasks          |
+| `POST`   | `/api/projects/{id}/members` | Add a member by email (owner only)                     |
+| `POST`   | `/api/projects/{id}/tasks`   | Add a task to the project                              |
+| `PATCH`  | `/api/tasks/{id}`            | Update a task. Send only the fields you want to change |
+| `DELETE` | `/api/tasks/{id}`            | Delete a task                                          |
 
 **Task fields:** `title` (required), `description`, `status` (`todo`, `in_progress` or `done`), `due_date` (`YYYY-MM-DD`) and `assigned_to` (a user ID, and that user has to be a member of the project).
 

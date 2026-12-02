@@ -17,13 +17,20 @@ type Props = {
 export default function ProjectCard({ project, currentUserId }: Props) {
     const getInitials = useInitials();
 
+    // Progress: how many tasks are done, as a percentage.
     const total = project.tasks_count ?? 0;
     const done = project.done_tasks_count ?? 0;
-    const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+    let percent = 0;
 
+    if (total > 0) {
+        percent = Math.round((done / total) * 100);
+    }
+
+    // Members: show the first few avatars, then "+N" for the rest.
     const members = project.members ?? [];
     const memberCount = project.members_count ?? members.length;
-    const extraMembers = memberCount - Math.min(members.length, MAX_AVATARS);
+    const shownMembers = members.slice(0, MAX_AVATARS);
+    const extraMembers = memberCount - shownMembers.length;
 
     const isOwner = project.owner_id === currentUserId;
 
@@ -83,7 +90,7 @@ export default function ProjectCard({ project, currentUserId }: Props) {
                 {/* Footer: members + task count */}
                 <div className="flex items-center justify-between gap-3 border-t px-5 py-3">
                     <div className="flex items-center -space-x-2">
-                        {members.slice(0, MAX_AVATARS).map((member) => (
+                        {shownMembers.map((member) => (
                             <Avatar
                                 key={member.id}
                                 className="size-7 border-2 border-card"

@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { confirmDelete } from '@/lib/alerts';
-import { api, ApiError, errorMessage } from '@/lib/api';
+import { api, ApiError, errorMessage, firstError } from '@/lib/api';
 import type { ValidationErrors } from '@/lib/api';
 import { dashboard } from '@/routes';
 import { STATUS_LABELS } from '@/types/project';
@@ -35,18 +35,53 @@ const STATUSES: TaskStatus[] = ['todo', 'in_progress', 'done'];
 // Today's date as "YYYY-MM-DD" in the user's local time zone.
 function todayString(): string {
     const now = new Date();
+
+    // getMonth() counts from 0 (January = 0), so add 1.
+    // padStart(2, '0') turns "5" into "05".
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
 
-    return `${now.getFullYear()}-${month}-${day}`;
+    return now.getFullYear() + '-' + month + '-' + day;
 }
 
+// "2026-12-15" -> "Dec 15, 2026" (in the user's own date format).
 function formatDate(date: string): string {
-    return new Date(date + 'T00:00:00').toLocaleDateString(undefined, {
+    // Adding the time makes the browser read it as local time, not UTC,
+    // so the date can't move to the previous day.
+    const localDate = new Date(date + 'T00:00:00');
+
+    return localDate.toLocaleDateString(undefined, {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
     });
+}
+
+// A task is overdue when it isn't done and its due date is before today.
+// Dates in "YYYY-MM-DD" format can be compared as plain text.
+function isTaskOverdue(task: Task, today: string): boolean {
+    if (task.status === 'done') {
+        return false;
+    }
+
+    if (task.due_date === null) {
+        return false;
+    }
+
+    return task.due_date < today;
+}
+
+// All tasks that are in one board column (status).
+function tasksWithStatus(tasks: Task[], status: TaskStatus): Task[] {
+    const result: Task[] = [];
+
+    for (const task of tasks) {
+        if (task.status === status) {
+            result.push(task);
+        }
+    }
+
+    return result;
 }
 
 export default function ShowProject({ projectId }: Props) {
@@ -80,8 +115,12 @@ export default function ShowProject({ projectId }: Props) {
         }
     }
 
+    // Load the project when the page opens.
     useEffect(() => {
-        loadProject();
+        // "void" means: start it, but we don't need to wait for it here.
+        void loadProject();
+        // loadProject is a normal function in this component, so we tell the
+        // linter not to ask for it in the list below.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [projectId]);
 
@@ -90,12 +129,26 @@ export default function ShowProject({ projectId }: Props) {
         setSavingTask(true);
         setTaskErrors({});
 
+        // Empty fields are sent as null, so Laravel stores "no value".
+        let dueDate: string | null = null;
+
+        if (taskDueDate !== '') {
+            dueDate = taskDueDate;
+        }
+
+        // The <select> gives us the user ID as text, so turn it into a number.
+        let assignedTo: number | null = null;
+
+        if (taskAssignee !== '') {
+            assignedTo = Number(taskAssignee);
+        }
+
         try {
             await api('POST', `/projects/${projectId}/tasks`, {
                 title: taskTitle,
                 description: taskDescription,
-                due_date: taskDueDate || null,
-                assigned_to: taskAssignee ? Number(taskAssignee) : null,
+                due_date: dueDate,
+                assigned_to: assignedTo,
             });
 
             setTaskTitle('');
@@ -249,7 +302,10 @@ export default function ShowProject({ projectId }: Props) {
                                             }
                                         />
                                         <InputError
-                                            message={taskErrors.title?.[0]}
+                                            message={firstError(
+                                                taskErrors,
+                                                'title',
+                                            )}
                                         />
                                     </div>
 
@@ -269,9 +325,10 @@ export default function ShowProject({ projectId }: Props) {
                                             }
                                         />
                                         <InputError
-                                            message={
-                                                taskErrors.description?.[0]
-                                            }
+                                            message={firstError(
+                                                taskErrors,
+                                                'description',
+                                            )}
                                         />
                                     </div>
 
@@ -288,7 +345,10 @@ export default function ShowProject({ projectId }: Props) {
                                             }
                                         />
                                         <InputError
-                                            message={taskErrors.due_date?.[0]}
+                                            message={firstError(
+                                                taskErrors,
+                                                'due_date',
+                                            )}
                                         />
                                     </div>
 
@@ -315,9 +375,10 @@ export default function ShowProject({ projectId }: Props) {
                                             ))}
                                         </select>
                                         <InputError
-                                            message={
-                                                taskErrors.assigned_to?.[0]
-                                            }
+                                            message={firstError(
+                                                taskErrors,
+                                                'assigned_to',
+                                            )}
                                         />
                                     </div>
 
@@ -380,7 +441,10 @@ export default function ShowProject({ projectId }: Props) {
                                             placeholder="amal@example.com"
                                         />
                                         <InputError
-                                            message={memberErrors.email?.[0]}
+                                            message={firstError(
+                                                memberErrors,
+                                                'email',
+                                            )}
                                         />
                                         <Button
                                             type="submit"
@@ -399,9 +463,7 @@ export default function ShowProject({ projectId }: Props) {
                     {/* Right side: task board with one column per status */}
                     <div className="grid gap-4 md:grid-cols-3 xl:col-span-3">
                         {STATUSES.map((status) => {
-                            const columnTasks = tasks.filter(
-                                (task) => task.status === status,
-                            );
+                            const columnTasks = tasksWithStatus(tasks, status);
 
                             return (
                                 <div
@@ -425,11 +487,10 @@ export default function ShowProject({ projectId }: Props) {
                                         <TaskCard
                                             key={task.id}
                                             task={task}
-                                            isOverdue={
-                                                task.status !== 'done' &&
-                                                task.due_date !== null &&
-                                                task.due_date < today
-                                            }
+                                            isOverdue={isTaskOverdue(
+                                                task,
+                                                today,
+                                            )}
                                             onStatusChange={handleStatusChange}
                                             onDelete={handleDeleteTask}
                                         />
@@ -501,9 +562,12 @@ function TaskCard({
             <select
                 className={fieldClass + ' py-1 text-xs'}
                 value={task.status}
-                onChange={(e) =>
-                    onStatusChange(task, e.target.value as TaskStatus)
-                }
+                onChange={(e) => {
+                    // The <select> only offers our 3 statuses, so we can
+                    // tell TypeScript the value is a TaskStatus.
+                    const newStatus = e.target.value as TaskStatus;
+                    onStatusChange(task, newStatus);
+                }}
                 aria-label="Change status"
             >
                 {STATUSES.map((status) => (

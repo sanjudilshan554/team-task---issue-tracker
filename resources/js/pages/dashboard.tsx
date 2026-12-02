@@ -18,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
-import { api, ApiError, errorMessage } from '@/lib/api';
+import { api, ApiError, errorMessage, firstError } from '@/lib/api';
 import type { ValidationErrors } from '@/lib/api';
 import { dashboard } from '@/routes';
 import type { Project } from '@/types/project';
@@ -26,18 +26,18 @@ import type { Project } from '@/types/project';
 const textareaClass =
     'w-full resize-none rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
-// One small summary tile at the top of the page.
-function StatTile({
-    icon: Icon,
-    label,
-    value,
-    hint,
-}: {
+type StatTileProps = {
     icon: LucideIcon;
     label: string;
     value: number | string;
     hint?: string;
-}) {
+};
+
+// One small summary tile at the top of the page.
+function StatTile({ icon, label, value, hint }: StatTileProps) {
+    // React components must start with a capital letter to be used as <Icon />.
+    const Icon = icon;
+
     return (
         <Card className="gap-0 py-0">
             <div className="flex items-center gap-4 p-4">
@@ -75,23 +75,37 @@ export default function Dashboard() {
 
     // Load the projects once when the page opens.
     useEffect(() => {
-        api<Project[]>('GET', '/projects')
-            .then((data) => setProjects(data))
-            .catch((error) => setLoadError(errorMessage(error)))
-            .finally(() => setLoading(false));
+        async function loadProjects() {
+            try {
+                const data = await api<Project[]>('GET', '/projects');
+                setProjects(data);
+            } catch (error) {
+                setLoadError(errorMessage(error));
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // "void" means: start it, but we don't need to wait for it here.
+        void loadProjects();
     }, []);
 
-    // Numbers for the summary tiles.
-    const totalTasks = projects.reduce(
-        (sum, p) => sum + (p.tasks_count ?? 0),
-        0,
-    );
-    const doneTasks = projects.reduce(
-        (sum, p) => sum + (p.done_tasks_count ?? 0),
-        0,
-    );
-    const donePercent =
-        totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+    // Numbers for the summary tiles: add up the counts of every project.
+    let totalTasks = 0;
+    let doneTasks = 0;
+
+    for (const project of projects) {
+        totalTasks += project.tasks_count ?? 0;
+        doneTasks += project.done_tasks_count ?? 0;
+    }
+
+    // Percentage of tasks that are done (0 when there are no tasks,
+    // so we never divide by zero).
+    let donePercent = 0;
+
+    if (totalTasks > 0) {
+        donePercent = Math.round((doneTasks / totalTasks) * 100);
+    }
 
     async function handleCreateProject(event: FormEvent) {
         event.preventDefault();
@@ -104,24 +118,20 @@ export default function Dashboard() {
                 description: description,
             });
 
-            // Show the new project first in the list.
             // A new project has no tasks yet, and the creator is its only member.
-            setProjects([
+            project.tasks_count = 0;
+            project.done_tasks_count = 0;
+            project.members_count = 1;
+            project.members = [
                 {
-                    ...project,
-                    tasks_count: 0,
-                    done_tasks_count: 0,
-                    members_count: 1,
-                    members: [
-                        {
-                            id: auth.user.id,
-                            name: auth.user.name,
-                            email: auth.user.email,
-                        },
-                    ],
+                    id: auth.user.id,
+                    name: auth.user.name,
+                    email: auth.user.email,
                 },
-                ...projects,
-            ]);
+            ];
+
+            // Show the new project first in the list.
+            setProjects([project].concat(projects));
             setTitle('');
             setDescription('');
             toast.success('Project created.');
@@ -154,8 +164,9 @@ export default function Dashboard() {
                 {/* Summary */}
                 <div className="grid gap-4 sm:grid-cols-3">
                     {loading ? (
-                        Array.from({ length: 3 }).map((_, i) => (
-                            <Skeleton key={i} className="h-[74px] rounded-xl" />
+                        // Three grey placeholders while loading
+                        [1, 2, 3].map((n) => (
+                            <Skeleton key={n} className="h-[74px] rounded-xl" />
                         ))
                     ) : (
                         <>
@@ -207,7 +218,9 @@ export default function Dashboard() {
                                         }
                                         placeholder="e.g. Ceylon Tours Website"
                                     />
-                                    <InputError message={errors.title?.[0]} />
+                                    <InputError
+                                        message={firstError(errors, 'title')}
+                                    />
                                 </div>
 
                                 <div className="grid gap-2">
@@ -225,7 +238,10 @@ export default function Dashboard() {
                                         placeholder="What is this project about?"
                                     />
                                     <InputError
-                                        message={errors.description?.[0]}
+                                        message={firstError(
+                                            errors,
+                                            'description',
+                                        )}
                                     />
                                 </div>
 
@@ -266,9 +282,9 @@ export default function Dashboard() {
 
                         {loading && (
                             <div className="grid gap-4 sm:grid-cols-2">
-                                {Array.from({ length: 2 }).map((_, i) => (
+                                {[1, 2].map((n) => (
                                     <Skeleton
-                                        key={i}
+                                        key={n}
                                         className="h-[236px] rounded-xl"
                                     />
                                 ))}

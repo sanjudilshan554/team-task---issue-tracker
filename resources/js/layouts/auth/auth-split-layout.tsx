@@ -7,24 +7,27 @@ import type { AuthLayoutProps } from '@/types';
 // Brand mark + app name, used on both the image panel and the mobile header.
 // The mark is a frosted-glass tile with a soft blurred glow behind it.
 // With `glass`, the whole brand also sits in a frosted pill (for the image panel).
-function Brand({
-    name,
-    glass = false,
-    className = '',
-}: {
+type BrandProps = {
     name: string;
     glass?: boolean;
     className?: string;
-}) {
+};
+
+function Brand({ name, glass = false, className = '' }: BrandProps) {
+    // Build the CSS classes step by step.
+    let linkClass = 'flex w-fit items-center gap-3 text-lg font-semibold';
+
+    if (glass) {
+        linkClass +=
+            ' rounded-2xl border border-white/15 bg-white/10 py-2 pr-4 pl-2 shadow-xl shadow-black/20 backdrop-blur-xl';
+    }
+
+    if (className !== '') {
+        linkClass += ' ' + className;
+    }
+
     return (
-        <Link
-            href={home()}
-            className={`flex w-fit items-center gap-3 text-lg font-semibold ${
-                glass
-                    ? 'rounded-2xl border border-white/15 bg-white/10 py-2 pr-4 pl-2 shadow-xl shadow-black/20 backdrop-blur-xl'
-                    : ''
-            } ${className}`}
-        >
+        <Link href={home()} className={linkClass}>
             <span className="relative flex size-10 items-center justify-center">
                 {/* soft blurred glow */}
                 <span

@@ -38,18 +38,23 @@ export default function AppearanceDropdown() {
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-36">
-                {options.map(({ value, icon: Icon, label }) => (
-                    <DropdownMenuItem
-                        key={value}
-                        onClick={() => updateAppearance(value)}
-                    >
-                        <Icon className="size-4" />
-                        {label}
-                        {appearance === value && (
-                            <Check className="ml-auto size-4" />
-                        )}
-                    </DropdownMenuItem>
-                ))}
+                {options.map((option) => {
+                    // Components must start with a capital letter to be used as <Icon />.
+                    const Icon = option.icon;
+
+                    return (
+                        <DropdownMenuItem
+                            key={option.value}
+                            onClick={() => updateAppearance(option.value)}
+                        >
+                            <Icon className="size-4" />
+                            {option.label}
+                            {appearance === option.value && (
+                                <Check className="ml-auto size-4" />
+                            )}
+                        </DropdownMenuItem>
+                    );
+                })}
             </DropdownMenuContent>
         </DropdownMenu>
     );

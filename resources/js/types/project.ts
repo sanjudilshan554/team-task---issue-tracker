@@ -29,7 +29,7 @@ export type Project = {
     done_tasks_count?: number; // only in GET /api/projects
     members_count?: number; // only in GET /api/projects
     owner?: Member; // only in GET /api/projects/{id}
-    members?: Member[]; // only in GET /api/projects/{id}
+    members?: Member[]; // in both endpoints (only id + name in GET /api/projects)
     tasks?: Task[]; // only in GET /api/projects/{id}
 };
 
