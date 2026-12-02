@@ -141,3 +141,34 @@
         @apply bg-background text-foreground;
     }
 }
+
+/*
+ * Repeating icon pattern behind the app's content area (not the sidebar).
+ * The PNG is a transparent mask, so the icons are painted in the theme's
+ * foreground color: dark gray in light mode, faint white in dark mode.
+ * It sits behind the page content (z-index -1), so cards stay solid on top.
+ */
+.app-pattern {
+    isolation: isolate;
+}
+
+.app-pattern::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-color: var(--foreground);
+    opacity: 0.025;
+    -webkit-mask-image: url('../images/patterns/email-pattern-transparent.png');
+    mask-image: url('../images/patterns/email-pattern-transparent.png');
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+    -webkit-mask-size: 400px 400px;
+    mask-size: 400px 400px;
+}
+
+.dark .app-pattern::before {
+    opacity: 0.045;
+}
