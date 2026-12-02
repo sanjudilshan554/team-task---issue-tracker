@@ -36,7 +36,7 @@ class ProjectController extends Controller
             'owner_id' => $request->user()->id,
         ]);
 
-        // The creator automatically becomes a member of the project.
+        // The creator automatically becomes a member of the project. create recode in the project_members table
         $project->members()->attach($request->user()->id);
 
         return response()->json($project, 201);

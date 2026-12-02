@@ -22,7 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/projects/{project}/members', [ProjectMemberController::class, 'store']);
 
     // Tasks
-    Route::post('/projects/{project}/tasks', [TaskController::class, 'store']);
+    Route::post('/projects/{project}/tasks', [TaskController::class, 'store']); //nested URL = tasks need to be created within a project, so the project ID is part of the URL
     Route::patch('/tasks/{task}', [TaskController::class, 'update']);
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy']);
 });

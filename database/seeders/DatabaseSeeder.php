@@ -44,6 +44,7 @@ class DatabaseSeeder extends Seeder
         ]);
         $tourism->members()->attach([$kamal->id, $amal->id, $nimali->id]);
 
+        // Add some tasks to the tourism project.
         $tourism->tasks()->create([
             'title' => 'Design the home page',
             'description' => 'Add photos of Sigiriya, Ella and the Temple of the Tooth.',

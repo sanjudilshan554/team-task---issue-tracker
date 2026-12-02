@@ -41,7 +41,7 @@ class TaskController extends Controller
             abort(403, 'You are not a member of this project.');
         }
 
-        // validated() only contains the fields that passed validation.
+        // validated() only contains the fields that passed validation. the data passed the validation of the UpdateTaskRequest rules. This allows partial updates of the task.
         $task->update($request->validated());
 
         return response()->json($task->load('assignee'));
