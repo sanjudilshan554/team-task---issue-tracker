@@ -156,7 +156,7 @@ users ──< project_user >── projects ──< tasks >── users (assigne
 php artisan test
 ```
 
-The API tests live in `tests/Feature/Api/`. They cover logging in and registering, who can see which project, creating, updating and deleting tasks, validation errors, and making sure people outside a project are blocked.
+The security tests are in `tests/Feature/Api/TaskApiTest.php`. They check the rule from the brief: someone who isn't a member of a project can't add, change or delete its tasks. Each attempt is answered with `403`, and the database stays unchanged.
 
 ## Finding your way around the code
 
