@@ -194,11 +194,15 @@ If I had more time, I'd add:
 
 ## AI tools I used
 
-I used Claude code as a helper throughout the project:
+**Claude Code** (AI coding assistant in VS Code):
 
-- to fix a Vite build error
-- to track down and fix bugs in a few files
-- to redesign the login screen, polish the dashboard cards and add the background pattern
+- Fixed a Vite build error on Windows caused by the `&` in the project folder name.
+- Helped me track down and fix bugs in a few files.
+- Redesigned the login screen (split layout with the illustration, light/dark theme switcher, new logo and favicon).
+- Improved the dashboard: summary tiles and project cards with a progress bar and member avatars, including the extra counts in `GET /api/projects`.
+- Added the background pattern to the app pages.
+- Helped me rewrite this README in a clearer, more natural way.
 
-I used Chat GPT to generate the image of login screen
----
+**ChatGPT**: generated the illustration used on the login screen.
+
+I reviewed and tested every change myself before keeping it.
