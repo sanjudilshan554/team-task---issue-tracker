@@ -18,7 +18,14 @@ class ProjectController extends Controller
     {
         $projects = $request->user()
             ->projects()
-            ->withCount('tasks')
+            // Member names for the avatar stack on the dashboard cards.
+            ->with('members:id,name')
+            // tasks_count, done_tasks_count (progress bar) and members_count.
+            ->withCount([
+                'tasks',
+                'tasks as done_tasks_count' => fn ($query) => $query->where('status', 'done'),
+                'members',
+            ])
             ->latest()
             ->get();
 

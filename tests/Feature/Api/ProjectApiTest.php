@@ -65,6 +65,27 @@ class ProjectApiTest extends TestCase
         $this->getJson('/api/projects')->assertOk()->assertJsonCount(1);
     }
 
+    public function test_project_list_includes_task_and_member_counts()
+    {
+        $alice = User::factory()->create(['name' => 'Alice']);
+        $bob = User::factory()->create(['name' => 'Bob']);
+        $project = $this->createProject($alice);
+        $project->members()->attach($bob->id);
+
+        $project->tasks()->create(['title' => 'One', 'status' => 'done']);
+        $project->tasks()->create(['title' => 'Two', 'status' => 'todo']);
+        $project->tasks()->create(['title' => 'Three', 'status' => 'done']);
+
+        Sanctum::actingAs($alice);
+
+        $this->getJson('/api/projects')
+            ->assertOk()
+            ->assertJsonPath('0.tasks_count', 3)
+            ->assertJsonPath('0.done_tasks_count', 2)
+            ->assertJsonPath('0.members_count', 2)
+            ->assertJsonCount(2, '0.members');
+    }
+
     public function test_member_can_view_a_project()
     {
         $alice = User::factory()->create();
